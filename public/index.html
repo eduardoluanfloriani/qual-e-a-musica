@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121212">
+  <title>Qual é a Música? 🎵</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎵%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🎵</span>
+        <div>
+          <h1>Qual é a Música?</h1>
+          <p class="tagline">Adivinhe o hit pelo trechinho</p>
+        </div>
+      </div>
+      <button id="btn-exit" class="btn ghost" hidden>Sair</button>
+    </header>
+
+    <main>
+      <!-- ===================== TELA INICIAL ===================== -->
+      <section id="screen-home" class="screen">
+        <div class="panel home-panel">
+          <div id="demo-banner" class="banner" hidden>
+            <strong>Modo demonstração</strong> — escolha um <b>gênero</b> abaixo e jogue na hora.
+            Para importar <b>suas próprias playlists</b> do Spotify, preencha o <code>.env</code> e reinicie (veja o README).
+          </div>
+
+          <form id="playlist-form">
+            <label class="field-label" for="playlist-url">🎯 Jogue só com as músicas que você quer: cole o link da sua playlist do Spotify</label>
+            <div class="url-row">
+              <input id="playlist-url" type="text" placeholder="https://open.spotify.com/playlist/37i9dQZF1DX..." autocomplete="off" spellcheck="false">
+              <button class="btn primary" type="submit" id="btn-load">Carregar</button>
+            </div>
+            <p class="hint">Dica: no Spotify, crie uma playlist com as músicas que você quiser e use <b>⋯ → Compartilhar → Copiar link da playlist</b>. Aí é só colar aqui.</p>
+          </form>
+
+          <div class="genre-block">
+            <span class="field-label" id="genre-label">🎧 Ou jogue por gênero:</span>
+            <div class="genre-grid" id="genre-pills"></div>
+          </div>
+
+          <div id="load-status" class="status" hidden></div>
+
+          <div id="playlist-card" class="playlist-card" hidden>
+            <img id="pl-cover" alt="Capa da playlist">
+            <div class="pl-info">
+              <h2 id="pl-name"></h2>
+              <p id="pl-meta" class="muted"></p>
+              <div class="diff-row">
+                <span class="field-label">Dificuldade (tamanho do trecho)</span>
+                <div class="pills" id="diff-home"></div>
+              </div>
+              <button class="btn primary big" id="btn-start">▶ Começar a jogar</button>
+            </div>
+          </div>
+
+          <p class="records" id="records"></p>
+        </div>
+      </section>
+
+      <!-- ===================== TELA DE JOGO ===================== -->
+      <section id="screen-game" class="screen" hidden>
+        <div class="hud">
+          <div class="hud-item">
+            <span class="hud-label">Pontos</span>
+            <span class="hud-value" id="hud-score">0</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Sequência</span>
+            <span class="hud-value" id="hud-streak">—</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Rodada</span>
+            <span class="hud-value" id="hud-round">1</span>
+          </div>
+          <div class="hud-item">
+            <span class="hud-label">Acertos</span>
+            <span class="hud-value" id="hud-acc">0/0</span>
+          </div>
+        </div>
+
+        <div class="stage" id="stage">
+          <div class="card" id="album-card">
+            <div class="card-face placeholder" id="card-placeholder">
+              <div class="eq" id="eq"><span></span><span></span><span></span><span></span></div>
+              <div class="qmark">?</div>
+            </div>
+            <div class="card-face reveal" id="card-reveal" hidden>
+              <img id="reveal-cover" alt="Capa do álbum">
+              <p class="reveal-label" id="reveal-label"></p>
+              <p class="reveal-name" id="reveal-name"></p>
+              <p class="reveal-artist" id="reveal-artist"></p>
+              <p class="reveal-points" id="reveal-points"></p>
+              <div class="reveal-links">
+                <a class="link-btn spotify" id="link-spotify" href="#" target="_blank" rel="noopener">🎧 Ouvir no Spotify</a>
+                <a class="link-btn apple" id="link-apple" href="#" target="_blank" rel="noopener"> Ouvir no Apple Music</a>
+              </div>
+            </div>
+          </div>
+          <p class="round-status" id="round-status"></p>
+        </div>
+
+        <div class="controls">
+          <div class="pills" id="diff-game"></div>
+          <div class="btn-row">
+            <button class="btn play" id="btn-play" title="Tocar o trecho de novo">▶</button>
+            <button class="btn ghost" id="btn-skip" title="Pular esta música">Pular</button>
+          </div>
+        </div>
+
+        <form id="answer-form" class="answer-form" autocomplete="off">
+          <div class="ac-wrap">
+            <input id="answer-input" type="text" placeholder="Qual é a música?" autocomplete="off" spellcheck="false" disabled>
+            <div id="suggestions" class="suggestions" hidden></div>
+          </div>
+          <button class="btn primary" id="btn-answer" type="button" disabled>Responder</button>
+        </form>
+
+        <div class="next-row" id="next-row" hidden>
+          <button class="btn primary big" id="btn-next">Próxima faixa ⏎</button>
+        </div>
+
+        <p class="keys-hint">⏎ responder · ↑↓ navegar nas sugestões · R repetir o trecho · Esc fechar sugestões</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Previews de áudio fornecidos por cortesia do <a href="https://www.apple.com/itunes/" target="_blank" rel="noopener">iTunes / Apple Music</a>
+        · Metadados e playlists por <a href="https://www.spotify.com/" target="_blank" rel="noopener">Spotify</a>
+        · Projeto pessoal, sem fins comerciais.
+      </p>
+    </footer>
+
+    <div id="flash"></div>
+    <div id="toast" hidden></div>
+    <div id="modal" class="modal" hidden>
+      <div class="modal-box" id="modal-box"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

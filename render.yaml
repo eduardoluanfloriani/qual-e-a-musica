@@ -1,0 +1,18 @@
+# Blueprint do Render — configura o deploy automaticamente.
+# No Render: New → Blueprint → escolha este repositório → Apply.
+# As credenciais do Spotify podem ficar em branco: o jogo sobe em MODO DEMO.
+services:
+  - type: web
+    name: qual-e-a-musica
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: SPOTIFY_CLIENT_ID
+        sync: false
+        value: ""
+      - key: SPOTIFY_CLIENT_SECRET
+        sync: false
+        value: ""

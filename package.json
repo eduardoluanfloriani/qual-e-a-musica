@@ -1,0 +1,18 @@
+{
+  "name": "qual-e-a-musica",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Jogo de adivinhar músicas de playlists do Spotify ouvindo trechos (previews do iTunes)",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "match": "node scripts/match.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
